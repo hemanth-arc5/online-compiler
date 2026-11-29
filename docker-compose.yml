@@ -1,0 +1,113 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    env_file: .env
+    ports:
+      - "8080:8080"
+    depends_on:
+      - runner
+    networks: [public, internal]
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp:size=32m,noexec,nosuid
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - api
+    networks: [public, internal]
+    restart: unless-stopped
+
+  runner:
+    image: online-ide-runner:local
+    build:
+      context: .
+      dockerfile: runner/Dockerfile
+    environment:
+      RUNNER_TOKEN: ${RUNNER_TOKEN}
+      RUN_TIMEOUT_MS: ${RUN_TIMEOUT_MS:-10000}
+      MAX_OUTPUT_BYTES: ${MAX_OUTPUT_BYTES:-1048576}
+      SESSION_TTL_MS: ${SESSION_TTL_MS:-1800000}
+      DOCKER_SOCKET: /var/run/docker.sock
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    expose: ["8090"]
+    networks: [internal]
+    restart: unless-stopped
+    # Docker socket access is host-equivalent privilege. Isolate this service/host.
+
+  c-image:
+    build: ./images/c
+    image: online-ide-c:local
+    command: ["sh", "-c", "true"]
+    profiles: ["images"]
+
+  cpp-image:
+    build: ./images/cpp
+    image: online-ide-cpp:local
+    command: ["sh", "-c", "true"]
+    profiles: ["images"]
+
+  python-image:
+    build: ./images/python
+    image: online-ide-python:local
+    command: ["sh", "-c", "true"]
+    profiles: ["images"]
+
+  java-image:
+    build: ./images/java
+    image: online-ide-java:local
+    command: ["sh", "-c", "true"]
+    profiles: ["images"]
+
+  node-image:
+    build: ./images/node
+    image: online-ide-node:local
+    command: ["sh", "-c", "true"]
+    profiles: ["images"]
+
+  typescript-image:
+    build: ./images/typescript
+    image: online-ide-typescript:local
+    command: ["sh", "-c", "true"]
+    profiles: ["images"]
+
+  go-image:
+    build: ./images/go
+    image: online-ide-go:local
+    command: ["sh", "-c", "true"]
+    profiles: ["images"]
+
+  rust-image:
+    build: ./images/rust
+    image: online-ide-rust:local
+    command: ["sh", "-c", "true"]
+    profiles: ["images"]
+
+  php-image:
+    build: ./images/php
+    image: online-ide-php:local
+    command: ["sh", "-c", "true"]
+    profiles: ["images"]
+
+  ruby-image:
+    build: ./images/ruby
+    image: online-ide-ruby:local
+    command: ["sh", "-c", "true"]
+    profiles: ["images"]
+
+networks:
+  public: {}
+  internal:
+    internal: true
+
+volumes:
+  runner-workspaces:
